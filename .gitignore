@@ -1,0 +1,24 @@
+# Secrets & Environment (NEVER COMMIT)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+*.keystore
+
+# Dependencies & Build Outputs
+node_modules/
+.next/
+dist/
+.turbo/
+out/
+
+# Local Runtime Data & Media
+data/
+recordings/
+test-results/
+playwright-report/
+*.log
+*.mp4
+*.m4s

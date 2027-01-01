@@ -1,0 +1,29 @@
+{
+  "name": "hyper-stream",
+  "version": "2.0.0",
+  "private": true,
+  "description": "HYPER STREAM (Unified VIONEX YouTube-Parity + HYPER-VAULT OTT Platform) by HYPER TECHNOLOGIES",
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/db",
+    "packages/storage-fabric",
+    "services/finops-orchestrator",
+    "workers/media-pipeline"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "npm --workspace=@hyper-stream/api run test && npm --workspace=@hyper-stream/storage-fabric run test",
+    "lint": "turbo run lint",
+    "db:migrate": "npm --workspace=@hyper-stream/db run migrate",
+    "db:seed": "npm --workspace=@hyper-stream/db run seed"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

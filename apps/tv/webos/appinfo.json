@@ -1,0 +1,10 @@
+{
+  "id": "in.hypertechnologies.hyperstream.tv",
+  "version": "1.0.0",
+  "vendor": "HYPER TECHNOLOGIES",
+  "type": "web",
+  "main": "https://hyperstream.in/tv",
+  "title": "HYPER STREAM",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": false
+}

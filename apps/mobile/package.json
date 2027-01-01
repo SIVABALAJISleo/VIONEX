@@ -1,0 +1,17 @@
+{
+  "name": "@hyper-stream/mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HYPER STREAM Native Android & iOS shell (Capacitor)",
+  "scripts": {
+    "cap:sync": "npx cap sync",
+    "cap:android": "npx cap open android",
+    "cap:ios": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

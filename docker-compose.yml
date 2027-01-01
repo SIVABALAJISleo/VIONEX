@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: hyper
+      POSTGRES_PASSWORD: hyper_secret_pass
+      POSTGRES_DB: hyperstream
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./packages/db/migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_initial_schema.sql:ro
+      - ./packages/db/migrations/002_hyper_vault_storage.sql:/docker-entrypoint-initdb.d/002_hyper_vault_storage.sql:ro
+      - ./packages/db/migrations/003_unified_vionex_parity.sql:/docker-entrypoint-initdb.d/003_unified_vionex_parity.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hyper -d hyperstream"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    ports:
+      - "1935:1935"   # RTMP ingest
+      - "8888:8888"   # LL-HLS playback
+      - "8889:8889"   # WebRTC WHIP/WHEP
+      - "8890:8890/udp" # SRT ingest
+    volumes:
+      - ./infra/mediamtx/mediamtx.yml:/mediamtx.yml:ro
+      - recordings:/recordings
+
+  ai-engine:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ./services/ai-engine:/app
+    command: sh -c "pip install --no-cache-dir -r requirements.txt && uvicorn main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+
+  api:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm install && npm --workspace=@hyper-stream/db run build && npm --workspace=@hyper-stream/storage-fabric run build && npm --workspace=@hyper-stream/finops-orchestrator run build && npm --workspace=@hyper-stream/api run dev"
+    environment:
+      DATABASE_URL: postgresql://hyper:hyper_secret_pass@postgres:5432/hyperstream?schema=public
+      REDIS_URL: redis://redis:6379
+      AI_ENGINE_URL: http://ai-engine:8000
+      MEDIAMTX_RTMP_URL: rtmp://localhost:1935/live
+      MEDIAMTX_HLS_BASE_URL: http://localhost:8888/live
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mediamtx:
+        condition: service_started
+
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm install && npm --workspace=@hyper-stream/web run dev"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  recordings:

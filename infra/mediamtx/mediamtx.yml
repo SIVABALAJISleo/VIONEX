@@ -1,0 +1,25 @@
+# ==============================================================================
+# MediaMTX — Live Streaming Ingest (RTMP / SRT / WebRTC -> LL-HLS)
+# Parent Company: HYPER TECHNOLOGIES | Platform: HYPER STREAM
+# ==============================================================================
+logLevel: info
+rtmpAddress: :1935
+srtAddress: :8890
+hlsAddress: :8888
+webrtcAddress: :8889
+
+hls: yes
+hlsVariant: lowLatency
+hlsSegmentCount: 7
+hlsSegmentDuration: 1s
+hlsPartDuration: 200ms
+hlsAllowOrigin: "*"
+
+paths:
+  ~^live/(.+)$:
+    source: publisher
+    record: yes
+    recordPath: /recordings/%path/%Y-%m-%d_%H-%M-%S-%f
+    recordFormat: fmp4
+    runOnReady: sh -c 'curl -s -X POST http://api:4000/api/v1/live/hooks/mediamtx -H "Content-Type: application/json" -d "{\"event\":\"on_publish\",\"streamKey\":\"$G1\"}"'
+    runOnNotReady: sh -c 'curl -s -X POST http://api:4000/api/v1/live/hooks/mediamtx -H "Content-Type: application/json" -d "{\"event\":\"on_unpublish\",\"streamKey\":\"$G1\"}"'

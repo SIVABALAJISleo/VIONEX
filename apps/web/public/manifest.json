@@ -1,0 +1,9 @@
+{
+  "name": "HYPER STREAM",
+  "short_name": "HYPER STREAM",
+  "description": "Enterprise OTT Streaming Platform by HYPER TECHNOLOGIES",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#e50914"
+}

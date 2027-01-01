@@ -1,0 +1,17 @@
+{
+  "name": "@hyper-stream/finops-orchestrator",
+  "version": "1.0.0",
+  "main": "dist/orchestrator.js",
+  "types": "dist/orchestrator.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@hyper-stream/db": "*",
+    "@hyper-stream/storage-fabric": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}
